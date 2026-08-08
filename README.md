@@ -167,8 +167,10 @@ ApiSettings.from_env() -> ApiSettings
 
 Required env vars: `OPENWEATHER_API_KEY`, `ANTHROPIC_API_KEY`,
 `RUBOTPAUL_SHARED_SECRET`. Optional: `WEATHER_FRIEND_API_PORT` (default
-`8002`); location fields default to San Jose, CA. Raises `RuntimeError`
-naming every missing required var, `ValueError` for an invalid port.
+`8002`) plus `WEATHER_FRIEND_LATITUDE`, `WEATHER_FRIEND_LONGITUDE`, and
+`WEATHER_FRIEND_CITY_NAME`; location fields default to San Jose, CA. Raises
+`RuntimeError` naming every missing required var and `ValueError` for invalid
+ports, coordinates, or city names.
 
 #### `weather_friend.api`
 
@@ -187,10 +189,12 @@ async WeatherService.get_current_weather() -> WeatherData
 async WeatherService.get_weather_for_location(location: str) -> WeatherData
 ```
 
-Calls `GET https://api.openweathermap.org/data/2.5/weather` with
-`units=imperial`. 10-second timeout. Raises `httpx.HTTPStatusError` on
-non-2xx responses, `httpx.RequestError` on network failure, and
-`ValueError` for an unknown location.
+Calls OpenWeatherMap for current conditions and Open-Meteo for complete
+local-day daily highs and lows. Two-part locations are tried unchanged first;
+after a 404, possible US city/state inputs are retried with the `US` country
+code. The configured default uses exact coordinates. Requests have a 10-second timeout. Raises
+`httpx.HTTPStatusError` on non-2xx responses, `httpx.RequestError` on network
+failure, and `ValueError` for an unknown location.
 
 #### `weather_friend.services.message_service.MessageService`
 
@@ -229,11 +233,13 @@ OPENWEATHER_API_KEY=...        # https://openweathermap.org/api
 ANTHROPIC_API_KEY=...          # https://console.anthropic.com/
 RUBOTPAUL_SHARED_SECRET=...    # shared across RubotPaul-callable services
 WEATHER_FRIEND_API_PORT=8002   # optional, default 8002
+WEATHER_FRIEND_LATITUDE=37.3382
+WEATHER_FRIEND_LONGITUDE=-121.8863
+WEATHER_FRIEND_CITY_NAME=San Jose
 ```
 
-Location overrides (defaults shown) live in `ApiSettings`:
-`latitude=37.3382`, `longitude=-121.8863`, `city_name="San Jose"`. Adjust
-by editing `config.py` or extending `ApiSettings.from_env`.
+Location overrides are optional; omitting them uses the San Jose defaults
+shown above.
 
 ---
 
