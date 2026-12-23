@@ -348,7 +348,7 @@ weather-friend/
 ├── pyproject.toml            # Tool config (mypy strict, coverage 90%)
 ├── .pre-commit-config.yaml   # 32 quality checks
 ├── Procfile                  # Process definition (honcho/PaaS)
-└── runtime.txt               # Python 3.11.11
+└── runtime.txt               # Python 3.11.18
 ```
 
 ---
